@@ -45,7 +45,7 @@ A match is kept only if matching back from the right view returns the original l
 ![Left-right consistency mask](figures/lr_consistency.jpg)
 
 ### 6. Depth map and point cloud
-Depth comes from $Z = f_y B / d$, and each pixel is back-projected to camera coordinates with
+Depth comes from $Z = f B / d$, and each pixel is back-projected to camera coordinates with
 
 $$X = \frac{(u - c_x) Z}{f_x}, \qquad Y = \frac{(v - c_y) Z}{f_y}$$
 
@@ -72,8 +72,29 @@ $$\text{SSD}(d) = \sum_{p \in W} \big(I_L(p) - I_R(p - d)\big)^2 = \sum_{p \in W
 
 so all candidates tie and the true match cannot be identified. SAD has the same problem, and ZNCC is undefined when a patch has zero variance. This is why the consistency masks are sparse on the dark, flat background and dense on the textured temple.
 
+## Usage
+```bash
+git clone https://github.com/Irmuun25/stereo-depth-estimation.git
+cd stereo-depth-estimation
+pip install -r requirements.txt
+```
+
+Download the [templeRing dataset](https://vision.middlebury.edu/mview/data/) and unzip it so the images and `templeRing_par.txt` are in `data/templeRing/`. Then run:
+
+```bash
+python run.py --kernel ssd     # or sad, zncc
+```
+
+This prints the share of left-right consistent pixels and saves a results figure and a colored point cloud (`.ply`) to `outputs/`. Use `--view_i`, `--view_j`, and `--k_size` to try other view pairs and patch sizes.
+
+## Repository structure
+* `stereo/two_view_stereo.py`: Rectification, patch extraction, SSD/SAD/ZNCC kernels, disparity with L-R consistency, depth, and point cloud filtering.
+* `stereo/dataloader.py`: Reads Middlebury images and camera parameters.
+* `run.py`: Runs the full pipeline and saves the outputs.
+* `figures/`: Result images used in this README.
+
 ## Tech stack
-Python, NumPy, OpenCV, Matplotlib
+Python, NumPy, OpenCV, Open3D, Matplotlib
 
 ## About
 This was a three-person team project for a university computer vision course, shared here with the instructor's permission. I implemented the camera configuration, the two-view rectification, and the patch extraction.
