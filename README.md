@@ -1,6 +1,6 @@
 # Two-View Stereo Depth Estimation
 
-Recovers dense depth and a 3D point cloud from two calibrated views. The pipeline rectifies the image pair, matches patches along the rectified rows, filters bad matches with a left-right consistency check, and converts disparity into metric depth. Three matching costs are compared: SSD, SAD, and ZNCC.
+Recovers dense depth and a 3D point cloud from two calibrated views. The pipeline rectifies the image pair, matches patches along the rectified columns, filters bad matches with a left-right consistency check, and converts disparity into metric depth. Three matching costs are compared: SSD, SAD, and ZNCC.
 
 Built in Python with NumPy and OpenCV, and evaluated on the [Middlebury templeRing](https://vision.middlebury.edu/mview/) multi-view dataset.
 
@@ -20,7 +20,7 @@ Build a rectifying rotation $R_{\text{rect}}$ that aligns the epipole with the i
 
 $$H_i = K_{i,\text{corr}} R_{\text{rect}} K_i^{-1}, \qquad H_j = K_{j,\text{corr}} (R_{\text{rect}} R_{ji}) K_j^{-1}$$
 
-using `cv2.warpPerspective`. After rectification, matching points lie on the same image row.
+using `cv2.warpPerspective`. After rectification, matching points lie on the same image column.
 
 ![Input and rectified views](figures/rectification.jpg)
 
@@ -30,7 +30,7 @@ using `cv2.warpPerspective`. After rectification, matching points lie on the sam
 `image2patch` zero-pads an `[H, W, 3]` image and returns every k×k neighborhood as an `[H, W, k², 3]` array. It is fully vectorized: it loops over the k² kernel offsets instead of the H×W pixels, and uses explicit slice bounds so the k = 1 case (no padding) works without special handling.
 
 ### 4. Matching costs and disparity
-For each pixel in the left view, every candidate along the same rectified row is scored, and the lowest-cost candidate wins. Disparity is $d = v_L - v_R + d_0$, where $d_0$ corrects for the principal-point offset between the two rectified cameras. Candidates with invalid (non-positive) disparity are masked out.
+For each pixel in the left view, every candidate along the same rectified column is scored, and the lowest-cost candidate wins. Disparity is $d = v_L - v_R + d_0$, where $d_0$ corrects for the principal-point offset between the two rectified cameras. Candidates with invalid (non-positive) disparity are masked out.
 
 Three vectorized cost kernels were implemented:
 - **SSD** (sum of squared differences)
